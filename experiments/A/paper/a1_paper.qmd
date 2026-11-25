@@ -41,6 +41,11 @@ details decide success:
 - excluding modes that the window or the sampling cannot resolve;
 - a leaky cap on Re μ, because a hard cap traps starts.
 
+**Identifiability.** With exact data, a pole law with m coefficients is determined at every k by m excited
+wavenumbers, while a free pole per mode index is not determined outside them. The error outside the band is at
+most a constant times the error in band; the constant depends only on the basis and the wavenumbers, and every
+polynomial fit of the band test is within it.
+
 **Nonlinear systems.** A deep version (lifting, channel-mixing pole layers, pointwise nonlinearities) is tested on
 forced viscous Burgers, on PDEBench 1D Burgers and on forced KdV–Burgers (dispersive, complex poles).
 
@@ -170,13 +175,102 @@ relative error on the training domain. Tiling scales both norms by $\sqrt s$.
 
 - A general sL-periodic input also excites the wavenumbers between the training ones, and there the layer is
   evaluated off its training grid. For a single linear layer whose pole law has the form of the truth (polynomials
-  in k² of degree d), agreement at d + 1 distinct training |k| implies agreement at every k in the band. Otherwise
-  the error at a new k is the interpolation error of the law, which the in-band probe bounds only at the training
-  wavenumbers.
+  in k² of degree d), agreement at d + 1 distinct training |k| implies agreement at every k in the band
+  (@sec-ident). Otherwise the error at a new k is the interpolation error of the law, which the in-band probe bounds
+  only at the training wavenumbers.
 - For deep nonlinear operators no such bound is offered. The 2D transfer of the companion paper (1.02–1.03× the
   training-domain error; a34) is empirical.
 - Property (a) and the causality behind (b) are tested in `tests/test_wavenumber.py` (tiled fields under
   `set_domain`; causality of the layer and of the deep operator).
+
+## Identifiability and continuation {#sec-ident}
+
+This section states what exact data determine, and how errors in band carry outside it. Take one layer with N
+poles and pole laws in the class
+
+$$\mathcal M=\Big\{\mu:\ \mathrm{Re}\,\mu\in\mathrm{span}\{k^{2j}\}_{j=0}^{d},\ \
+\mathrm{Im}\,\mu\in\mathrm{span}\{k^{p}\}_{p\in P}\Big\},$$
+
+with distinct real powers $P$, and residues $\beta_n(k)$ in $\mathrm{span}\{k^{2j}\}_{j<b}$. The data are exact
+input–output pairs of an LTI system $\hat u_k(s)=K^*(k,s)\hat f_k(s)$, $K^*=\sum_n\beta_n^*/(s-\lambda_n)$, with
+$\lambda_n\in\mathcal M$. The inputs excite a finite set $\mathcal K$ of distinct positive wavenumbers, each with a
+nonzero input. At each $k\in\mathcal K$ the true poles are distinct with nonzero residues. Write
+$m=\max(d+1,|P|,b)$.
+
+**Theorem (identifiability).** Let a layer with laws in $\mathcal M$ reproduce the data.
+
+(a) *Per mode.* At each $k\in\mathcal K$ its poles with nonzero residue, and their residues, equal the true ones
+up to order.
+
+(b) *Law.* If $N=1$ and $|\mathcal K|\ge m$, then $\mu=\lambda$ and $\beta=\beta^*$ for every $k\ge0$, inside and
+outside $\mathcal K$. For $N>1$ the same holds up to a fixed relabeling of the poles if
+$|\mathcal K|\ge N!\,(m-1)+1$.
+
+(c) *Index form.* A layer with a free pole and residue per mode index is constrained only at the indices in
+$\mathcal K$. Its values at every other index are arbitrary, so its continuation is not identified.
+
+*Proof.*
+
+- (a) The data fix $K(k,\cdot)=K^*(k,\cdot)$ on the excited modes. Both are rational in s, and a partial-fraction
+  expansion with distinct poles is unique.
+- (b) A function in $\mathrm{span}\{k^{q}\}_{q\in Q}$ with distinct real exponents has at most $|Q|-1$ positive
+  zeros (Descartes' rule of signs for generalized polynomials), so these spans are Haar systems on $(0,\infty)$.
+  Hence the differences $\mathrm{Re}(\mu-\lambda)$, $\mathrm{Im}(\mu-\lambda)$ and $\beta-\beta^*$ vanish
+  identically once they vanish at $m$ points of $\mathcal K$. For $N>1$, (a) gives at each $k$ a permutation
+  between model and true poles. There are $N!$ permutations, so one of them holds on at least $m$ wavenumbers;
+  on those wavenumbers every labeled difference vanishes, hence everywhere.
+- (c) A mode index outside $\mathcal K$ receives no input, so its parameters do not enter the data. ∎
+
+The theorem needs exact data. With sampled data, the recursion determines $e^{\mu\Delta t}$, and with it μ only
+when $|\mathrm{Im}\,\mu|\,\Delta t<\pi$. The resolution and observability cuts of @sec-linear are the practical
+form of these conditions.
+
+**Proposition (continuation).** Let $\hat\mu,\lambda\in\mathcal M$ and $e=\hat\mu-\lambda$. For every $k\ge0$,
+
+$$|\mathrm{Re}\,e(k)|\le C_{\mathrm{re}}(k;\mathcal K)\max_{\mathcal K}|\mathrm{Re}\,e|,\qquad
+|\mathrm{Im}\,e(k)|\le C_{\mathrm{im}}(k;\mathcal K)\max_{\mathcal K}|\mathrm{Im}\,e|,$$
+
+where $C(k;\mathcal K)=\max\{|q(k)|:\ q\ \text{in the span},\ \max_{\mathcal K}|q|\le1\}$. Over a second set
+$\mathcal K'$, $\|e\|_{\mathcal K'}\le\gamma\,\|e\|_{\mathcal K}$, where $\gamma^2$ is the largest generalized
+eigenvalue of the two Gram matrices of the basis on $\mathcal K'$ and on $\mathcal K$, maximized over the real and
+imaginary parts. Both constants are finite when $|\mathcal K|$ meets (b), and both are attained.
+
+*Proof.* $e$ lies in the class, so its real and imaginary parts lie in the spans. Both inequalities are then the
+definitions of the constants, which are finite by the Haar property. A maximizer of the linear program, and the top
+generalized eigenvector, attain them. ∎
+
+The constants depend only on the basis and the wavenumber sets: not on the data, the noise or the fitting method.
+Three consequences:
+
+- *Prefer the smallest class that fits.* From K = 1..8 to k = 16, the term $k^4$ in Re μ raises $C_{\mathrm{re}}$
+  to 101, and the class of the linear validations has $\gamma = 69$ (@tbl-cont). An error of 1e-4 in band can
+  therefore become 1e-2 at k = 16.
+- *A wrong class.* If $\lambda\notin\mathcal M$, apply the bound to $\hat\mu-q$ for the best $q\in\mathcal M$. The
+  error outside the band is at most C times (the in-band error plus the in-band misfit of $q$), plus the misfit of
+  $q$ at k. This is the fractional case (a22): the misfit is small in band, and C turns it into the 3500×
+  failure.
+- *Free laws.* An MLP is not in a finite-dimensional class, and no such constant exists for it.
+
+| class (a19 layer) | γ (1..8 → 9..16) | $C_{\mathrm{re}}(16)$ | $C_{\mathrm{im}}(16)$ | a19 runs within the bound | largest share of the bound |
+|---|---|---|---|---|---|
+| diffusion, ADR: Re {1, k², k⁴}, Im {k, k³} | 69 | 101 | 26 | 10 / 10 polynomial, 0 / 10 MLP | 0.34 |
+| beam: Re {1, k², k⁴}, Im {k, k², k³} | 69 | 101 | 87 | 5 / 5 polynomial, 0 / 5 MLP | 0.46 |
+
+: Continuation constants and the a19 check (a51). Bound: $\mathrm{disp}_{9..16}\le\gamma\,\mathrm{disp}_{1..8}\,\|\lambda\|_{1..8}/\|\lambda\|_{9..16}$. {#tbl-cont}
+
+- All four predictions held (a51). Every polynomial run of a19 is within the bound, at 15–46 % of it, so the
+  bound is valid but not tight on these data. Every MLP run exceeds it by 2–28×.
+- *Deep operators.* For any differentiable operator Φ, the probe's odd part converges to the linearization
+  $D\Phi(0)$, so the theorem applies to what the probe reads, not to Φ itself. In a deep WPO each mode's linear
+  response depends on k only through the layers' pole and residue laws. In an index-parametrized operator nothing
+  couples the indices, and (c) applies: in-band data do not constrain the linear response at unexcited indices,
+  as a36 and a45 observe (unseen-mode errors 181× and 3.6–114× the test error). The constants do not bound a deep
+  operator, whose linearization is not in $\mathcal M$.
+- *KdV–Burgers (post hoc).* The probe's fits from k = 2..8 have $C_{\mathrm{re}}(16)=7.4$ for {1, k²} and
+  $C_{\mathrm{im}}(16)=26$ for {k, k³}. This is consistent with the shorter continuation of the dispersive pole
+  (@sec-kdv).
+- *Hybrid.* For H = W + E with E even, $DH(0)=DW(0)$ exactly, so the hybrid of a49 inherits the WPO's
+  identifiability by construction.
 
 ## Linear systems {#sec-linear}
 
@@ -449,7 +543,9 @@ extrapolation can be trusted. If not, use the MLP and do not extrapolate.
 
 - **What is identifiable.**
   - In linear problems, the full dispersion relation, from data alone, given scaled parameters and modes that the
-    window and the sampling resolve.
+    window and the sampling resolve. With exact data this is a theorem: m excited wavenumbers determine a law of
+    m coefficients everywhere, and the error outside the band is at most a computable constant times the error in
+    band (@sec-ident).
   - In deep nonlinear models, the linearization at rest, through a probe, inside the forced band. That is true of
     FNO-type models as well.
   - What the pole structure adds: a dispersion relation that continues outside the forced band, and an

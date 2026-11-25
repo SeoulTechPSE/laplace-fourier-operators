@@ -192,6 +192,20 @@ Things to know:
 
 ## Log
 
+### 2026-11-25 — (A) step 4: identifiability theorem (a51)
+
+- Done: paper 1 section @sec-ident. Theorem: per-mode uniqueness (partial fractions); a law with m coefficients in
+  a power-of-k class (Haar system, Descartes' rule) is fixed at every k by m excited wavenumbers (N! (m − 1) + 1 for
+  N > 1, up to relabeling); free per-index poles are not identified outside the excited set. Proposition: the
+  continuation error is at most C(k; K) (pointwise) or γ (L2) times the in-band error, with constants that depend
+  only on the basis and wavenumbers and are attained.
+- `experiments/A/theory/a51_identifiability.py` (predictions bf765cd): constants for a19's classes (γ 69,
+  C_re(16) 101); all 15 polynomial a19 runs within the bound (15–46 % of it), all 15 MLP runs outside. Four of
+  four predictions held.
+- Paper 1: abstract, consistency remark and discussion point to the theorem; deep operators are covered only through
+  the linearization (no bound offered).
+- Next: the four reinforcement steps are done; a final read of paper 1 and the release rebuild.
+
 ### 2026-11-25 — (A) a50: the hybrids' lr beyond a49's edge
 
 - Done: `experiments/A/deep/a50_hybrid_lr_edge.py` (predictions 71522fb). lr 3e-2 and 1e-1 for P:hyb_even,
