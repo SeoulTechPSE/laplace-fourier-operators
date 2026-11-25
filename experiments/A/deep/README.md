@@ -1076,5 +1076,25 @@ parallel).
 - On forced Burgers the even branch costs accuracy (+50 %) and the out-of-band probe (0.40 against 0.12), though
   the probe reads only W. Post hoc: W is trained at half the budget and jointly with E, which absorbs part of the
   in-band fit and leaves W's poles less constrained outside the band.
-- Caveat: P `hyb_even`, P `hyb_sum` and F `hyb_even` selected the upper edge of the lr grid (1e-2). P `hyb_even`'s
-  validation was flattening (0.151, 0.098, 0.082); an extension beyond the edge has not been run.
+- P `hyb_even`, P `hyb_sum` and F `hyb_even` selected the upper edge of the lr grid (1e-2); a50 extends it and
+  no selection changes.
+
+## The hybrids' lr beyond a49's edge (2026-11-25, a50)
+
+`a50_hybrid_lr_edge.py` → `results/a50_hybrid_lr_edge.md` (predictions 71522fb). lr 3e-2 and 1e-1 (pole lr ×30)
+added for the three jobs that selected a49's upper edge, at the sweep protocol (validation; a49's 1e-2 in
+parentheses):
+
+| job | 3e-2 | 1e-1 | selection |
+|---|---|---|---|
+| P hyb_even (0.0821) | 0.0983 | 0.999 | 1e-2, unchanged |
+| P hyb_sum (0.0392) | 0.1225 | 0.999 | 1e-2, unchanged |
+| F hyb_even (0.0387) | 1.3e6 (diverged) | 28.2 | 1e-2, unchanged |
+
+a49's runs stand; a50's tables equal a49's. **Predictions against results: five of five hold** (P `hyb_even`
+0.0473 ≥ 0.040 and dispersion error 0.162 ≤ 0.35; P `hyb_sum` 0.0279 < 0.035 and 0.683 > 0.5; F `hyb_even` probe
+outside the band 0.404 > 0.2 and test 0.0358 > 0.030; no job selects 1e-1).
+
+The first run deadlocked for 18 hours after the P sweeps: the run-copying step called `X49.best`, which takes the
+result file's lock again inside `locked`. Fixed by selecting from the locked object; no result was lost (the
+blocked sweep record was written once the other process was stopped). Compute: about 50 minutes.

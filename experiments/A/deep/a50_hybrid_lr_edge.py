@@ -51,8 +51,9 @@ def seed_file():
 
 
 def copy_runs_if_unchanged(part, kind):
-    def f(o):
-        cfg = X49.best(part, kind)
+    def f(o):                    # selection from o: X49.best takes the lock again and would deadlock here
+        rs = [r for r in o["sweep"] if r["part"] == part and r["model"] == kind]
+        cfg = min(rs, key=lambda r: r["vali"])["cfg"]
         have = {r["seed"] for r in o["runs"] if r["part"] == part and r["model"] == kind}
         old = [r for r in A49["runs"] if r["part"] == part and r["model"] == kind and r["cfg"] == cfg]
         o["runs"].extend(r for r in old if r["seed"] not in have)

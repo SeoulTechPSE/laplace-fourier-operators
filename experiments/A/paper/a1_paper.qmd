@@ -421,8 +421,8 @@ ablation. Both are at the WPO's real budget, 5 seeds.
   time axis excludes. It is a cost of the form (this reading is post hoc).
 - On forced Burgers the even branch costs accuracy and the out-of-band probe (0.40), though the probe reads W
   alone: at half the budget and fitted jointly with E, W's poles are less constrained outside the band.
-- Two of six predictions held; both predicted gains of the even hybrid failed. Three of four selections are at
-  the upper edge of the learning-rate grid.
+- Two of six predictions held; both predicted gains of the even hybrid failed. Extending the learning-rate grid
+  beyond its upper edge (3e-2, 1e-1) changes no selection (a50).
 
 
 ## Polynomial or MLP pole functions (RQ4) {#sec-rq4}

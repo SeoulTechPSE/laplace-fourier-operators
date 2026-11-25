@@ -192,6 +192,15 @@ Things to know:
 
 ## Log
 
+### 2026-11-25 — (A) a50: the hybrids' lr beyond a49's edge
+
+- Done: `experiments/A/deep/a50_hybrid_lr_edge.py` (predictions 71522fb). lr 3e-2 and 1e-1 for P:hyb_even,
+  P:hyb_sum and F:hyb_even, which selected a49's upper edge.
+- Result: no selection changes (3e-2 worse, 1e-1 diverges); a49 stands. Five of five predictions held.
+- Paper 1: the edge caveat in the hybrid section is replaced by the a50 result.
+- Note: the first run deadlocked (nested file lock in the run-copying step), fixed in the script.
+- Next: step 4, the identifiability theorem.
+
 ### 2026-11-24 — (A) a49: a WPO + even-FNO hybrid against the PDEBench gap
 
 - Done: `experiments/A/deep/a49_hybrid.py` (predictions 832d8bf). H = W + E, E the even part of a Tucker FNO, so
