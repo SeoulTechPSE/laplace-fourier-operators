@@ -192,6 +192,14 @@ Things to know:
 
 ## Log
 
+### 2026-12-03 — Release rebuilt with a45–a51
+
+- Done: `experiments/A/theory` added to the release paths (6f1ba32). Rebuilt in the scratchpad (`lfo_release5`):
+  249 commits, 2,104 files (68 more than the public copy of 2026-11-22); release pytest 73 passed, 9 skipped.
+- Checked: the new material (a45–a51, the paper 1 sections) names no follow-up result; author and committer are the
+  institutional address only. The (C) recipe names E2 / E4 in the A and D READMEs are unchanged from the public copy.
+- Next: force-push of `lfo_release5` to the release remote (user).
+
 ### 2026-11-25 — (A) step 4: identifiability theorem (a51)
 
 - Done: paper 1 section @sec-ident. Theorem: per-mode uniqueness (partial fractions); a law with m coefficients in
