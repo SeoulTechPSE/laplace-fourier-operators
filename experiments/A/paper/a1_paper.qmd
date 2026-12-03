@@ -1,7 +1,7 @@
 ---
 title: "Wavenumber Pole Operators: Identifiable Dispersion Relations in Linear and Nonlinear Neural Operators"
 author: "Kee-Youn Yoo"
-date: 2026-11-23
+date: 2026-12-04
 format:
   pdf:
     papersize: a4
@@ -21,7 +21,7 @@ csl: ../../C/paper/ieee.csl
 application is the companion paper `a2_paper.qmd` (the draft was split as planned; decision 2026-11-23). Process dynamics (delay layer,
 reactors, closed loop; experiments/A/process/) moved out to a separate process paper (decision 2026-11-23). Every
 number comes from experiments/A/layer/README.md (layer experiments), experiments/A/deep/README.md (deep experiments,
-to a44); Appendix A from experiments/D/d1_inputs/README.md. Predictions were
+to a50), experiments/A/theory/README.md (a51); Appendix A from experiments/D/d1_inputs/README.md. Predictions were
 committed before each run (hashes there). Figures: experiments/A/paper/figures.py. -->
 
 ## Abstract {.unnumbered}
@@ -43,8 +43,8 @@ details decide success:
 
 **Identifiability.** With exact data, a pole law with m coefficients is determined at every k by m excited
 wavenumbers, while a free pole per mode index is not determined outside them. The error outside the band is at
-most a constant times the error in band; the constant depends only on the basis and the wavenumbers, and every
-polynomial fit of the band test is within it.
+most a constant times the error in band. The constant depends only on the basis and the wavenumbers, and all 15
+polynomial fits of the out-of-band test are within it.
 
 **Nonlinear systems.** A deep version (lifting, channel-mixing pole layers, pointwise nonlinearities) is tested on
 forced viscous Burgers, on PDEBench 1D Burgers and on forced KdV–Burgers (dispersive, complex poles).
@@ -88,8 +88,8 @@ dispersion branches from it, for unforced flows. "Poles per Fourier mode" is the
 claim of this paper is narrower: the poles are smooth functions μₙ(k) of the *physical* wavenumber in an
 input-driven operator with an exact time axis, which is what makes them identifiable, continuable outside the
 excited band and transferable across domain sizes. @sec-form tests that claim against free per-index poles in the
-same architecture, and against an S4D-type SSM operator, LNO, ALNO and LFNO at the same budget.
-
+same architecture, and against an S4D-type SSM operator, LNO, ALNO and LFNO at the same budget. @sec-ident
+proves the identifiability and continuation part for exact data.
 
 **Parameter budgets.** All budgets are counted in real degrees of freedom. The FNO-type baselines up to a35 were
 matched by `numel`, which counts a complex weight once; their real budgets were 1.5–1.9× the WPO's. Reruns at
@@ -97,7 +97,7 @@ equal real budgets change no conclusion: on forced Burgers the smaller TFNO is s
 below give the original runs; the reruns are in the experiment records.
 
 **Scope.** This paper covers the layer, its identification on linear systems, deep operators on Burgers and
-KdV–Burgers and the choice of pole law. Process dynamics (delays, reactors, closed loops) and the Cahn–Hilliard application (the spinodal band, 2D
+KdV–Burgers, the choice of pole law and its identifiability. Process dynamics (delays, reactors, closed loops) and the Cahn–Hilliard application (the spinodal band, 2D
 forced and coarsening dynamics, transfer across domain sizes) are separate papers.
 
 Every experiment below was pre-registered: predictions were committed before the runs, and every failed
@@ -183,95 +183,6 @@ relative error on the training domain. Tiling scales both norms by $\sqrt s$.
 - Property (a) and the causality behind (b) are tested in `tests/test_wavenumber.py` (tiled fields under
   `set_domain`; causality of the layer and of the deep operator).
 
-## Identifiability and continuation {#sec-ident}
-
-This section states what exact data determine, and how errors in band carry outside it. Take one layer with N
-poles and pole laws in the class
-
-$$\mathcal M=\Big\{\mu:\ \mathrm{Re}\,\mu\in\mathrm{span}\{k^{2j}\}_{j=0}^{d},\ \
-\mathrm{Im}\,\mu\in\mathrm{span}\{k^{p}\}_{p\in P}\Big\},$$
-
-with distinct real powers $P$, and residues $\beta_n(k)$ in $\mathrm{span}\{k^{2j}\}_{j<b}$. The data are exact
-input–output pairs of an LTI system $\hat u_k(s)=K^*(k,s)\hat f_k(s)$, $K^*=\sum_n\beta_n^*/(s-\lambda_n)$, with
-$\lambda_n\in\mathcal M$. The inputs excite a finite set $\mathcal K$ of distinct positive wavenumbers, each with a
-nonzero input. At each $k\in\mathcal K$ the true poles are distinct with nonzero residues. Write
-$m=\max(d+1,|P|,b)$.
-
-**Theorem (identifiability).** Let a layer with laws in $\mathcal M$ reproduce the data.
-
-(a) *Per mode.* At each $k\in\mathcal K$ its poles with nonzero residue, and their residues, equal the true ones
-up to order.
-
-(b) *Law.* If $N=1$ and $|\mathcal K|\ge m$, then $\mu=\lambda$ and $\beta=\beta^*$ for every $k\ge0$, inside and
-outside $\mathcal K$. For $N>1$ the same holds up to a fixed relabeling of the poles if
-$|\mathcal K|\ge N!\,(m-1)+1$.
-
-(c) *Index form.* A layer with a free pole and residue per mode index is constrained only at the indices in
-$\mathcal K$. Its values at every other index are arbitrary, so its continuation is not identified.
-
-*Proof.*
-
-- (a) The data fix $K(k,\cdot)=K^*(k,\cdot)$ on the excited modes. Both are rational in s, and a partial-fraction
-  expansion with distinct poles is unique.
-- (b) A function in $\mathrm{span}\{k^{q}\}_{q\in Q}$ with distinct real exponents has at most $|Q|-1$ positive
-  zeros (Descartes' rule of signs for generalized polynomials), so these spans are Haar systems on $(0,\infty)$.
-  Hence the differences $\mathrm{Re}(\mu-\lambda)$, $\mathrm{Im}(\mu-\lambda)$ and $\beta-\beta^*$ vanish
-  identically once they vanish at $m$ points of $\mathcal K$. For $N>1$, (a) gives at each $k$ a permutation
-  between model and true poles. There are $N!$ permutations, so one of them holds on at least $m$ wavenumbers;
-  on those wavenumbers every labeled difference vanishes, hence everywhere.
-- (c) A mode index outside $\mathcal K$ receives no input, so its parameters do not enter the data. ∎
-
-The theorem needs exact data. With sampled data, the recursion determines $e^{\mu\Delta t}$, and with it μ only
-when $|\mathrm{Im}\,\mu|\,\Delta t<\pi$. The resolution and observability cuts of @sec-linear are the practical
-form of these conditions.
-
-**Proposition (continuation).** Let $\hat\mu,\lambda\in\mathcal M$ and $e=\hat\mu-\lambda$. For every $k\ge0$,
-
-$$|\mathrm{Re}\,e(k)|\le C_{\mathrm{re}}(k;\mathcal K)\max_{\mathcal K}|\mathrm{Re}\,e|,\qquad
-|\mathrm{Im}\,e(k)|\le C_{\mathrm{im}}(k;\mathcal K)\max_{\mathcal K}|\mathrm{Im}\,e|,$$
-
-where $C(k;\mathcal K)=\max\{|q(k)|:\ q\ \text{in the span},\ \max_{\mathcal K}|q|\le1\}$. Over a second set
-$\mathcal K'$, $\|e\|_{\mathcal K'}\le\gamma\,\|e\|_{\mathcal K}$, where $\gamma^2$ is the largest generalized
-eigenvalue of the two Gram matrices of the basis on $\mathcal K'$ and on $\mathcal K$, maximized over the real and
-imaginary parts. Both constants are finite when $|\mathcal K|$ meets (b), and both are attained.
-
-*Proof.* $e$ lies in the class, so its real and imaginary parts lie in the spans. Both inequalities are then the
-definitions of the constants, which are finite by the Haar property. A maximizer of the linear program, and the top
-generalized eigenvector, attain them. ∎
-
-The constants depend only on the basis and the wavenumber sets: not on the data, the noise or the fitting method.
-Three consequences:
-
-- *Prefer the smallest class that fits.* From K = 1..8 to k = 16, the term $k^4$ in Re μ raises $C_{\mathrm{re}}$
-  to 101, and the class of the linear validations has $\gamma = 69$ (@tbl-cont). An error of 1e-4 in band can
-  therefore become 1e-2 at k = 16.
-- *A wrong class.* If $\lambda\notin\mathcal M$, apply the bound to $\hat\mu-q$ for the best $q\in\mathcal M$. The
-  error outside the band is at most C times (the in-band error plus the in-band misfit of $q$), plus the misfit of
-  $q$ at k. This is the fractional case (a22): the misfit is small in band, and C turns it into the 3500×
-  failure.
-- *Free laws.* An MLP is not in a finite-dimensional class, and no such constant exists for it.
-
-| class (a19 layer) | γ (1..8 → 9..16) | $C_{\mathrm{re}}(16)$ | $C_{\mathrm{im}}(16)$ | a19 runs within the bound | largest share of the bound |
-|---|---|---|---|---|---|
-| diffusion, ADR: Re {1, k², k⁴}, Im {k, k³} | 69 | 101 | 26 | 10 / 10 polynomial, 0 / 10 MLP | 0.34 |
-| beam: Re {1, k², k⁴}, Im {k, k², k³} | 69 | 101 | 87 | 5 / 5 polynomial, 0 / 5 MLP | 0.46 |
-
-: Continuation constants and the a19 check (a51). Bound: $\mathrm{disp}_{9..16}\le\gamma\,\mathrm{disp}_{1..8}\,\|\lambda\|_{1..8}/\|\lambda\|_{9..16}$. {#tbl-cont}
-
-- All four predictions held (a51). Every polynomial run of a19 is within the bound, at 15–46 % of it, so the
-  bound is valid but not tight on these data. Every MLP run exceeds it by 2–28×.
-- *Deep operators.* For any differentiable operator Φ, the probe's odd part converges to the linearization
-  $D\Phi(0)$, so the theorem applies to what the probe reads, not to Φ itself. In a deep WPO each mode's linear
-  response depends on k only through the layers' pole and residue laws. In an index-parametrized operator nothing
-  couples the indices, and (c) applies: in-band data do not constrain the linear response at unexcited indices,
-  as a36 and a45 observe (unseen-mode errors 181× and 3.6–114× the test error). The constants do not bound a deep
-  operator, whose linearization is not in $\mathcal M$.
-- *KdV–Burgers (post hoc).* The probe's fits from k = 2..8 have $C_{\mathrm{re}}(16)=7.4$ for {1, k²} and
-  $C_{\mathrm{im}}(16)=26$ for {k, k³}. This is consistent with the shorter continuation of the dispersive pole
-  (@sec-kdv).
-- *Hybrid.* For H = W + E with E even, $DH(0)=DW(0)$ exactly, so the hybrid of a49 inherits the WPO's
-  identifiability by construction.
-
 ## Linear systems {#sec-linear}
 
 **Data.** Periodic x, 64 points, T = 5, n_t = 201. Each sample is forced at a few random modes with step, ramp,
@@ -344,14 +255,14 @@ The first FNO baseline (n_modes 12 × 12) kept only |k| ≤ 6 and 7 temporal fre
 found this after the run and replaced it with band-covering baselines (a13). Both models then got the same
 learning-rate sweep.
 
-| model | params | test (N = 200) | error over (5, 10] | probe residual |
+| model | real params | test | error, t ∈ (5, 10] | probe residual |
 |---|---|---|---|---|
 | WPO (stable) | 59.5 k | **0.024** | **0.04** | **0.003** |
-| TFNO (Tucker, n_modes 32 × 64) | 110.6 k real (59.1 k numel) | 0.031 | 0.29 | 0.008–0.25 |
+| TFNO (Tucker) | 110.6 k | 0.031 | 0.29 | 0.008–0.25 |
 | TFNO, real budget (a36) | 54.6 k | 0.028 | 0.29 | – |
-| FNO (full rank, 18×) | 1.08 M | 0.042 (overfits) | 0.29 | 0.36–0.49 |
+| FNO (full rank) | 1.08 M | 0.042 | 0.29 | 0.36–0.49 |
 
-: Forced Burgers, 3 seeds; time extrapolation from training on T = 5 to T = 10. {#tbl-burgers}
+: Forced Burgers, N = 200 training samples, 3 seeds; time extrapolation from training on T = 5 to T = 10. TFNO: 32 × 64 modes, 59.1 k by `numel`; the full-rank FNO (18× the budget) overfits. {#tbl-burgers}
 
 ![Forced Burgers: test error against training-set size (mean and min–max over 3 seeds; nested training sets, same
 test set).](fig_data_eff.png){#fig-data width=50%}
@@ -383,7 +294,7 @@ training sample excites. Four operators of the related work are added at the sam
 S4D-type SSM operator (the authors' S4D layer along t, a spectral convolution along x), the original LNO (v2,
 steady modes raised to cover the band), and ALNO and LFNO with separable poles in x and t.
 
-| model | test | (5, 10] / test | probe outside the band (k = 9–16) | unseen modes / test |
+| model | test | (5, 10] / test | probe, k = 9–16 | unseen / test |
 |---|---|---|---|---|
 | WPO, poles in k | **0.024** | **1.85** [1.76, 1.95] | **0.10** [0.06, 0.14] | **1.3** [0.9, 1.6] |
 | WPO, poles per index | **0.023** | **1.75** [1.67, 1.83] | 0.98 [0.95, 1.01] | 181 [106, 255] |
@@ -393,7 +304,7 @@ steady modes raised to cover the band), and ALNO and LFNO with separable poles i
 | LFNO | 0.094 | 166 [−187, 519] | > 10 (every seed) | 9.2 [7.9, 10.6] |
 | LNO v2 | 0.32 | 1.4 [0.9, 1.8] | 1.08 [0.96, 1.19] | 3.6 [2.0, 5.3] |
 
-: Forced Burgers; 5 seeds each, mean [95 % t-interval] (a42, a45); probe column: mean relative pole error against −νk². {#tbl-form}
+: Forced Burgers; 5 seeds each, mean [95 % t-interval] (a42, a45). Probe: mean relative pole error against −νk² outside the forced band; unseen: error on the set forced at k = 9–12. {#tbl-form}
 
 - Inside the forced band the form does not matter: same test error, same time extrapolation (the FOH recursion
   carries it), and every model's probe is right at k ≤ 8.
@@ -416,7 +327,7 @@ benchmark to 3e-4 through an exact rescaling, so the linearization is known: λ_
 - The Tucker FNO (equal real budget) is 1.8× more accurate: nRMSE 0.0254 [0.0247, 0.0261] against 0.0450
   [0.0440, 0.0459] (5 seeds, 95 % intervals; a42). Both are unchanged at 4× the resolution. The other baselines
   (a45) are less accurate than the WPO: S4D-type 0.0513 [0.0485, 0.0541], ALNO 0.088, LFNO 0.27 (one seed of five
-  did not train; 0.118 without it), and the original LNO does not train (0.88). None has ν' within 5 % in any seed.
+  did not train; 0.118 without it), and the original LNO does not train (0.88). None has ν′ within 5 % in any seed.
 - The probe separates the models less than on forced Burgers: both get the slowest modes (m ≤ 4); at m = 8–10 two
   WPO seeds are within 10 % and no FNO seed is. The WPO's ν is within 5 % in 1 of 5 seeds; the prediction of 5 % in
   every seed failed. Without forcing that isolates modes, the data constrain the small-amplitude response only
@@ -432,14 +343,14 @@ protocol is the forced-Burgers one of @sec-form unchanged; the data are more non
 90th percentile 49 %). The WPO's default pole form (Re in k², Im in k and k³) contains λ; the solver's own probe
 recovers ν to 0.5 % and δ to 0.85 %.
 
-| model | test | (5, 10] / test | unseen modes / test | probe outside the band | δ̂ / δ |
+| model | test | (5, 10] / test | unseen / test | probe, k = 9–16 | δ̂ / δ |
 |---|---|---|---|---|---|
-| WPO, poles in k | 0.0245 | **1.83** [1.73, 1.93] | **2.1** [1.1, 3.1] | **0.21** [0.04, 0.38] | 1.03 |
-| WPO, poles per index | **0.0227** | **1.80** [1.68, 1.93] | 364 (168–946) | 0.99 [0.97, 1.01] | 1.01 |
-| TFNO, real budget | 0.0338 | 8.8 [7.5, 10.2] | 20 [14, 25] | 0.87 [0.81, 0.93] | 0.84 |
-| S4D-type SSM | 0.0404 | 2.9 [2.5, 3.2] | 38 [22, 54] | ≥ 0.99 | 0.80 |
+| WPO | 0.0245 | **1.83** [1.73, 1.93] | **2.1** [1.1, 3.1] | **0.21** [0.04, 0.38] | 1.03 |
+| per index | **0.0227** | **1.80** [1.68, 1.93] | 364 (168–946) | 0.99 [0.97, 1.01] | 1.01 |
+| TFNO | 0.0338 | 8.8 [7.5, 10.2] | 20 [14, 25] | 0.87 [0.81, 0.93] | 0.84 |
+| S4D-type | 0.0404 | 2.9 [2.5, 3.2] | 38 [22, 54] | ≥ 0.99 | 0.80 |
 
-: Forced KdV–Burgers; 5 seeds each, mean [95 % t-interval] (per-index unseen ratio: seed range, its interval reaches below zero); probe outside the band: mean of |μ̂ − λ| / |λ| over k = 9–16. {#tbl-kdv}
+: Forced KdV–Burgers; 5 seeds each, mean [95 % t-interval] (per-index unseen ratio: seed range, its interval reaches below zero). WPO: poles in k; per index: the WPO with poles per mode index; TFNO at the real budget. Probe: mean of |μ̂ − λ| / |λ| over k = 9–16. {#tbl-kdv}
 
 - The Burgers picture holds with complex poles. In band every model's probe is right (dispersion error over
   k = 2–8: 0.015–0.018; post hoc, since the pre-set kept-mode cut admits spurious slow fits at unexcited modes
@@ -498,14 +409,14 @@ the even part of a Tucker FNO T, E(f) = (T(f) + T(−f))/2 − T(0). E has no li
 is exactly W's, while E supplies the even-order terms with whole-window temporal mixing. The plain sum W + T is the
 ablation. Both are at the WPO's real budget, 5 seeds.
 
-| model | PDEBench nRMSE | dispersion error | forced Burgers test | probe outside the band |
+| model | PDEBench nRMSE | dispersion error | forced test | forced probe, k = 9–16 |
 |---|---|---|---|---|
 | WPO | 0.045 | 0.25 | **0.024** | **0.10** |
 | W + even part of T | 0.047 | **0.16** | 0.036 | 0.40 |
 | W + T | 0.028 | 0.68 | 0.029 | 0.51 (median) |
 | FNO | **0.025** | 0.69 | 0.029 | 0.87 |
 
-: The hybrid (a49), 5 seeds (means). {#tbl-hybrid}
+: The hybrid (a49), 5 seeds (means); WPO and FNO rows from a42 (the FNO on forced Burgers is the real-budget TFNO). {#tbl-hybrid}
 
 - The even hybrid does not close the gap (0.047 against 0.045), although its probe improves, as with the FNO block
   in a40.
@@ -515,7 +426,8 @@ ablation. Both are at the WPO's real budget, 5 seeds.
   time axis excludes. It is a cost of the form (this reading is post hoc).
 - On forced Burgers the even branch costs accuracy and the out-of-band probe (0.40), though the probe reads W
   alone: at half the budget and fitted jointly with E, W's poles are less constrained outside the band.
-- Two of six predictions held; both predicted gains of the even hybrid failed. Extending the learning-rate grid
+- Two of six predictions held. The predicted PDEBench gain of the even hybrid and its predicted out-of-band
+  probe on forced Burgers both failed. Extending the learning-rate grid
   beyond its upper edge (3e-2, 1e-1) changes no selection (a50).
 
 
@@ -538,6 +450,99 @@ With a dispersion relation that is not polynomial, fractional diffusion λ = −
 
 This gives a practical check: fit both. If the polynomial matches the MLP in band, its form is supported and its
 extrapolation can be trusted. If not, use the MLP and do not extrapolate.
+
+The next section makes the first half of this check precise: within a class, the continuation error is bounded by
+the in-band error; outside it, by the in-band misfit.
+
+## Identifiability and continuation {#sec-ident}
+
+This section states what exact data determine, and how errors in band carry outside it. It explains the
+results of @sec-form, @sec-kdv and @sec-rq4. Take one layer with N
+poles and pole laws in the class
+
+$$\mathcal M=\Big\{\mu:\ \mathrm{Re}\,\mu\in\mathrm{span}\{k^{2j}\}_{j=0}^{d},\ \
+\mathrm{Im}\,\mu\in\mathrm{span}\{k^{p}\}_{p\in P}\Big\},$$
+
+with distinct real powers $P$, and residues $\beta_n(k)$ in $\mathrm{span}\{k^{2j}\}_{j<b}$. The data are exact
+input–output pairs of an LTI system $\hat u_k(s)=K^*(k,s)\hat f_k(s)$, $K^*=\sum_n\beta_n^*/(s-\lambda_n)$, with
+$\lambda_n\in\mathcal M$. The inputs excite a finite set $\mathcal K$ of distinct positive wavenumbers, each with a
+nonzero input. At each $k\in\mathcal K$ the true poles are distinct with nonzero residues. Write
+$m=\max(d+1,|P|,b)$.
+
+**Theorem (identifiability).** Let a layer with laws in $\mathcal M$ reproduce the data.
+
+(a) *Per mode.* At each $k\in\mathcal K$ its poles with nonzero residue, and their residues, equal the true ones
+up to order.
+
+(b) *Law.* If $N=1$ and $|\mathcal K|\ge m$, then $\mu=\lambda$ and $\beta=\beta^*$ for every $k\ge0$, inside and
+outside $\mathcal K$. For $N>1$ the same holds up to a fixed relabeling of the poles if
+$|\mathcal K|\ge N!\,(m-1)+1$.
+
+(c) *Index form.* A layer with a free pole and residue per mode index is constrained only at the indices in
+$\mathcal K$. Its values at every other index are arbitrary, so its continuation is not identified.
+
+*Proof.*
+
+- (a) The data fix $K(k,\cdot)=K^*(k,\cdot)$ on the excited modes. Both are rational in s, and a partial-fraction
+  expansion with distinct poles is unique.
+- (b) A function in $\mathrm{span}\{k^{q}\}_{q\in Q}$ with distinct real exponents has at most $|Q|-1$ positive
+  zeros (Descartes' rule of signs for generalized polynomials), so these spans are Haar systems on $(0,\infty)$.
+  Hence the differences $\mathrm{Re}(\mu-\lambda)$, $\mathrm{Im}(\mu-\lambda)$ and $\beta-\beta^*$ vanish
+  identically once they vanish at $m$ points of $\mathcal K$. For $N>1$, (a) gives at each $k$ a permutation
+  between model and true poles. There are $N!$ permutations, so one of them holds on at least $m$ wavenumbers;
+  on those wavenumbers every labeled difference vanishes, hence everywhere.
+- (c) A mode index outside $\mathcal K$ receives no input, so its parameters do not enter the data. ∎
+
+The theorem needs exact data. With sampled data, the recursion determines $e^{\mu\Delta t}$, and with it μ only
+when $|\mathrm{Im}\,\mu|\,\Delta t<\pi$. The resolution and observability cuts of @sec-linear are the practical
+form of these conditions.
+
+**Proposition (continuation).** Let $\hat\mu,\lambda\in\mathcal M$ and $e=\hat\mu-\lambda$. For every $k\ge0$,
+
+$$|\mathrm{Re}\,e(k)|\le C_{\mathrm{re}}(k;\mathcal K)\max_{\mathcal K}|\mathrm{Re}\,e|,\qquad
+|\mathrm{Im}\,e(k)|\le C_{\mathrm{im}}(k;\mathcal K)\max_{\mathcal K}|\mathrm{Im}\,e|,$$
+
+where $C(k;\mathcal K)=\max\{|q(k)|:\ q\ \text{in the span},\ \max_{\mathcal K}|q|\le1\}$. Over a second set
+$\mathcal K'$, $\|e\|_{\mathcal K'}\le\gamma\,\|e\|_{\mathcal K}$, where $\gamma^2$ is the largest generalized
+eigenvalue of the two Gram matrices of the basis on $\mathcal K'$ and on $\mathcal K$, maximized over the real and
+imaginary parts. Both constants are finite when $|\mathcal K|$ meets (b), and both are attained.
+
+*Proof.* $e$ lies in the class, so its real and imaginary parts lie in the spans. Both inequalities are then the
+definitions of the constants, which are finite by the Haar property. A maximizer of the linear program, and the top
+generalized eigenvector, attain them. ∎
+
+The constants depend only on the basis and the wavenumber sets: not on the data, the noise or the fitting method.
+Three consequences:
+
+- *Prefer the smallest class that fits.* From K = 1..8 to k = 16, adding $k^4$ to Re μ in span{1, k²} raises
+  $C_{\mathrm{re}}$ from 7.1 to 101 and γ from 7.0 to 69 (@tbl-cont). An error of 1e-4 in band can then become
+  1e-2 at k = 16.
+- *A wrong class.* If $\lambda\notin\mathcal M$, apply the bound to $\hat\mu-q$ for the best $q\in\mathcal M$. The
+  error outside the band is at most C times (the in-band error plus the in-band misfit of $q$), plus the misfit of
+  $q$ at k. This is the mechanism of the fractional case (a22): the polynomial's in-band misfit (5.4–8.5× the
+  oracle) grows to 3500× outside the band.
+- *Free laws.* An MLP is not in a finite-dimensional class, and no such constant exists for it.
+
+| class (a19 layer) | γ | $C_{\mathrm{re}}(16)$ | $C_{\mathrm{im}}(16)$ | within the bound |
+|---|---|---|---|---|
+| diffusion, ADR: Re {1, k², k⁴}, Im {k, k³} | 69 | 101 | 26 | poly 10 / 10, MLP 0 / 10 |
+| beam: Re {1, k², k⁴}, Im {k, k², k³} | 69 | 101 | 87 | poly 5 / 5, MLP 0 / 5 |
+
+: Continuation constants from K = 1..8 to K′ = 9..16, and a19's runs against the bound $\mathrm{disp}_{9..16}\le\gamma\,\mathrm{disp}_{1..8}\,\|\lambda\|_{1..8}/\|\lambda\|_{9..16}$ (a51). {#tbl-cont}
+
+- All four predictions held (a51). Every polynomial run of a19 is within the bound, at 15–46 % of it, so the
+  bound is valid but not tight on these data. Every MLP run exceeds it by 2–28×.
+- *Deep operators.* For any differentiable operator Φ, the probe's odd part converges to the linearization
+  $D\Phi(0)$, so the theorem applies to what the probe reads, not to Φ itself. In a deep WPO each mode's linear
+  response depends on k only through the layers' pole and residue laws. In an index-parametrized operator nothing
+  couples the indices, and (c) applies: in-band data do not constrain the linear response at unexcited indices,
+  as a36 and a45 observe (unseen-mode errors 181× and 3.6–114× the test error). The constants do not bound a deep
+  operator, whose linearization is not in $\mathcal M$.
+- *KdV–Burgers (post hoc).* The probe's fits from k = 2..8 have $C_{\mathrm{re}}(16)=7.4$ for {1, k²} and
+  $C_{\mathrm{im}}(16)=26$ for {k, k³}. This is consistent with the shorter continuation of the dispersive pole
+  (@sec-kdv).
+- *Hybrid.* For H = W + E with E even, $DH(0)=DW(0)$ exactly, so the hybrid of a49 inherits the WPO's
+  identifiability by construction.
 
 ## Discussion
 
@@ -588,6 +593,8 @@ extrapolation can be trusted. If not, use the MLP and do not extrapolate.
   operators are represented by the per-index form only. Learning rates were swept over 1e-4 to 1e-1 where the
   first grid's edge was selected; no selection changed (a46, a48).
 - The probe is a small-amplitude linearization at u = 0.
+- The identifiability theorem assumes exact data and a single layer. It gives no rate under noise or finite
+  samples, and no bound for deep operators.
 - Appendix A compares time axes on linear single layers only.
 - The oracle floor of the data (steps and PRBS between samples) limits every test error to about 1 %.
 
