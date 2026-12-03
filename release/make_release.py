@@ -29,7 +29,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-FOLDERS = ("src/lfo", "tests", "experiments/A/layer", "experiments/A/deep", "experiments/A/process",
+FOLDERS = ("src/lfo", "tests", "experiments/A/layer", "experiments/A/deep", "experiments/A/process", "experiments/A/theory",
            "experiments/A/paper", "experiments/C/e1_audit", "experiments/C/e5_probe", "experiments/C/paper",
            "experiments/D")
 FILES = ("LICENSE", "CITATION.cff", ".github/workflows/tests.yml", "pyproject.toml", ".gitignore", "experiments/make_index.py", "experiments/foundation/README.md")
