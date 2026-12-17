@@ -192,6 +192,25 @@ Things to know:
 
 ## Log
 
+### 2026-12-17 — (A) pole layer: a3 re-run reproduces the 1D diffusion dispersion recovery
+
+- Done:
+  - Re-ran `experiments/A/layer/a3_twostage.py` unchanged (diffusion and ADR, data seeds 0–4) through a wrapper
+    that redirects its output to `runs/A/a3_rerun/` (the script writes `results/a3_twostage.*` otherwise); log
+    `runs/logs/a3_rerun_20261217_180309.log`, 75 s on the RTX 4090.
+  - `experiments/A/layer/02_diffusion_dispersion.ipynb`: re-fits the 5 diffusion seeds with the a3 functions and
+    plots the fine-tuned μ(k) and the stage-1 per-mode poles against −Dk², with the relative pole error per k.
+- Results:
+  - The regenerated `a3_twostage.md` is identical to the committed one; floors equal (diff 8.27e-3, ADR 8.71e-3).
+  - Diffusion: tuned D 0.09999–0.10002 (max 0.016 % off; STATUS 2026-11-18 "within 0.08 %"), dispersion error
+    1.9e-6 … 5.0e-3 (STATUS "≤ 5e-3"); fine-tuned pole error ≤ 6e-3 for every k = 1..16, including k beyond
+    the resolution cut; stage 1 alone reaches 1–10 % there.
+  - Full-precision differences from the committed JSON are GPU rounding (largest: seed 2 dispersion error
+    1.916e-6 → 1.928e-6), below the reported digits.
+- Problems / open questions: `summarize()` in a3 fails under an ASCII locale (μ in the header); run with
+  `PYTHONUTF8=1`. Code not changed.
+- Next: none from this check.
+
 ### 2026-12-03 — Release rebuilt with a45–a51
 
 - Done: `experiments/A/theory` added to the release paths (6f1ba32). Rebuilt in the scratchpad (`lfo_release5`):
